@@ -86,3 +86,8 @@ android-sdk/
 credentials.json
 *.key
 .credentials
+
+# Allow safe environment variable templates
+!.env.example
+
+!**/.env.example
