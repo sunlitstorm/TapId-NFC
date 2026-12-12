@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.emergent.tapidnfc.v57oo6",
+      "bundleIdentifier": "com.sunlitstorm.tapidnfc",
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "Add your photo to your digital student ID"
       }
@@ -19,7 +19,7 @@
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#00204A"
       },
-      "package": "com.emergent.tapidnfc.v57oo6"
+      "package": "com.sunlitstorm.tapidnfc"
     },
     "web": {
       "bundler": "metro",
