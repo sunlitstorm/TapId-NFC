@@ -53,9 +53,8 @@ async def upload_photo(file: UploadFile = File(...), p: Principal = Depends(requ
     path = f"{settings.app_name}/uploads/{p.id}/{uuid.uuid4()}.{ext}"
     try:
         result = await run_in_threadpool(put_object, path, data, file.content_type)
-    except Exception as exc:
-        status = getattr(getattr(exc, "response", None), "status_code", None)
-        raise HTTPException(503 if status != 402 else 402, "Photo storage is unavailable, try again later")
+    except Exception:
+        raise HTTPException(503, "Photo storage is unavailable, try again later")
     await db.students.update_one({"_id": ObjectId(p.id)}, {"$set": {"photo_path": result["path"]}, "$inc": {"photo_version": 1}})
     doc = await db.students.find_one({"_id": ObjectId(p.id)})
     return Student.from_mongo(doc).public()

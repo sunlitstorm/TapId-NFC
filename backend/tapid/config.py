@@ -1,4 +1,4 @@
-"""Centralised settings. Every secret comes from backend/.env - nothing is hardcoded."""
+"""Centralised application settings loaded from backend/.env."""
 import os
 from pathlib import Path
 
@@ -17,8 +17,19 @@ class Settings:
     admin_email: str = os.environ["ADMIN_EMAIL"].lower()
     admin_password: str = os.environ["ADMIN_PASSWORD"]
     demo_student_password: str = os.environ["DEMO_STUDENT_PASSWORD"]
-    reader_api_keys: set[str] = {k.strip() for k in os.environ["READER_API_KEYS"].split(",") if k.strip()}
-    emergent_key: str | None = os.environ.get("EMERGENT_LLM_KEY")
+    reader_api_keys: set[str] = {
+        key.strip()
+        for key in os.environ["READER_API_KEYS"].split(",")
+        if key.strip()
+    }
+
+    # Cloudflare R2 (S3-compatible object storage)
+    s3_endpoint_url: str = os.environ["S3_ENDPOINT_URL"]
+    s3_access_key_id: str = os.environ["S3_ACCESS_KEY_ID"]
+    s3_secret_access_key: str = os.environ["S3_SECRET_ACCESS_KEY"]
+    s3_bucket: str = os.environ["S3_BUCKET"]
+    s3_region: str = os.environ.get("S3_REGION", "auto")
+
     app_name: str = "tapid"
 
 
