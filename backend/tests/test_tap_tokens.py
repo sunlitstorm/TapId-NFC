@@ -6,7 +6,7 @@ import pytest
 
 from tapid.services.tap_tokens import TapTokenError, decode_tap_token, mint_tap_token
 
-SECRET = "unit-test-secret"
+SECRET = "unit-test-secret-key-at-least-32-bytes-long"
 
 
 def mint(**kw):
