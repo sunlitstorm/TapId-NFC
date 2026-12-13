@@ -33,6 +33,9 @@ export default function Login() {
     setError(null);
     try {
       const user = await login(email, password);
+      if (!user || !user.role) {
+        throw new Error("Login returned no valid user. Check the browser console.");
+      }
       router.replace(user.role === "admin" ? "/admin" : "/student");
     } catch (e: any) {
       setError(e.message);
@@ -41,10 +44,27 @@ export default function Login() {
     }
   };
 
-  const fill = (e: string, p: string) => {
+  const demoLogin = async (e: string, p: string) => {
     setEmail(e);
     setPassword(p);
     setError(null);
+
+    haptic.medium();
+    setBusy(true);
+
+    try {
+      const user = await login(e, p);
+
+      if (!user || !user.role) {
+        throw new Error("Login returned no valid user.");
+      }
+
+      router.replace(user.role === "admin" ? "/admin" : "/student");
+    } catch (err: any) {
+      setError(err.message || "Demo login failed.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -74,10 +94,21 @@ export default function Login() {
             <Button testID="login-submit-button" title="Sign in" size="lg" loading={busy} onPress={submit} />
           </View>
           <View style={styles.demoRow}>
-            <Pressable testID="demo-student-button" onPress={() => fill("student@tapid.edu", "Student!2026")} style={styles.demo}>
+            <Pressable
+              testID="demo-student-button"
+              disabled={busy}
+              onPress={() => demoLogin("student@tapid.edu", "Student!2026")}
+              style={styles.demo}
+            >
               <Text style={styles.demoText}>Demo student</Text>
             </Pressable>
-            <Pressable testID="demo-admin-button" onPress={() => fill("admin@tapid.edu", "TapIDAdmin!2026")} style={styles.demo}>
+
+            <Pressable
+              testID="demo-admin-button"
+              disabled={busy}
+              onPress={() => demoLogin("admin@tapid.edu", "TapIDAdmin!2026")}
+              style={styles.demo}
+            >
               <Text style={styles.demoText}>Demo admin</Text>
             </Pressable>
           </View>
