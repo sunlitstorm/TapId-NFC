@@ -312,6 +312,53 @@ Verification attempts are recorded in access logs, including denied attempts.
 
 The reader verification endpoint requires an `X-Reader-Key` header configured through `READER_API_KEYS`.
 
+## Demo Results and Verification Evidence
+
+The following results were observed during local development.
+
+### Authentication
+
+Both demo account login flows were tested against the running FastAPI backend.
+
+| Account | HTTP response | Authenticated role |
+|---|---|---|
+| Demo administrator | 200 OK | `admin` |
+| Demo student | 200 OK | `student` |
+
+The frontend demo login buttons authenticate directly and redirect users according to their assigned roles.
+
+### Backend test suite
+
+The complete backend test suite was executed from the repository root:
+
+```bash
+backend/.venv/bin/python -m pytest backend/tests -q
+```
+
+Observed output:
+
+```text
+bringing up nodes...
+......................................                                   [100%]
+38 passed in 22.52s
+```
+
+### Frontend verification
+
+The following checks completed successfully from the `frontend/` directory:
+
+| Check | Command | Result |
+|---|---|---|
+| TypeScript | `npx tsc --noEmit` | Passed |
+| Linting | `npm run lint` | Passed |
+| Production export | `npx expo export --platform all` | Passed |
+
+The Expo export successfully bundled the web, Android, and iOS applications.
+
+### Scope of verification
+
+These results demonstrate successful demo authentication, a passing backend test suite, frontend type and lint checks, and successful application bundling. They do not constitute a full end-to-end test of physical NFC hardware, live reader devices, or production object storage.
+
 ## Running Tests
 
 From the repository root:
