@@ -22,6 +22,7 @@ A PostgreSQL schema is retained at `backend/schema/postgres_schema.sql` as a rel
 ## Features
 
 ### Student application
+
 - Authenticate using email and password.
 - View a digital student ID and account information.
 - Access a simulated NFC credential presentation flow.
@@ -32,6 +33,7 @@ A PostgreSQL schema is retained at `backend/schema/postgres_schema.sql` as a rel
 - Revoke a credential if a device is lost.
 
 ### Administrator application
+
 - Manage student records and enrollment status.
 - Issue and revoke student credentials.
 - Assign building-specific access permissions.
@@ -41,6 +43,7 @@ A PostgreSQL schema is retained at `backend/schema/postgres_schema.sql` as a rel
 - Simulate reader verification.
 
 ### Security
+
 - Password hashing with bcrypt.
 - Signed HS256 access and tap tokens.
 - Separate signing-key derivation for tap credentials.
@@ -116,13 +119,15 @@ TapId-NFC/
 
 ### Prerequisites
 
-Install the following before running the project:
+Install the following before setting up TapID:
 
 - Python 3.11 or later.
 - Node.js and npm.
-- MongoDB, either locally or through MongoDB Atlas.
-- Expo-compatible development environment.
+- MongoDB, either running locally or through MongoDB Atlas.
 - Git.
+- An Expo-compatible development environment for running the mobile application.
+
+Cloudflare R2 credentials are required by the backend configuration. A configured and reachable R2 bucket is needed for photo-storage functionality, but an R2 initialization failure does not prevent the API from starting.
 
 ### 1. Clone the repository
 
@@ -141,13 +146,13 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Install backend dependencies:
+Install the Python dependencies:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Create your environment file:
+Create the backend environment file:
 
 ```bash
 cp .env.example .env
@@ -159,20 +164,30 @@ Configure the values in `backend/.env`:
 |---|---|
 | `MONGO_URL` | MongoDB connection string |
 | `DB_NAME` | Database name |
-| `JWT_SECRET` | Strong random JWT signing secret |
-| `ACCESS_TOKEN_MINUTES` | Access-token lifetime |
-| `NFC_TOKEN_TTL_SECONDS` | Tap-token lifetime |
+| `JWT_SECRET` | Secret used to sign authentication tokens |
+| `ACCESS_TOKEN_MINUTES` | Authentication access-token lifetime |
+| `NFC_TOKEN_TTL_SECONDS` | Short-lived NFC token lifetime |
 | `ADMIN_EMAIL` | Initial administrator email |
 | `ADMIN_PASSWORD` | Initial administrator password |
 | `DEMO_STUDENT_PASSWORD` | Demo student password |
-| `READER_API_KEYS` | Reader authentication key |
-| R2 configuration variables | Object-storage credentials and endpoint |
+| `READER_API_KEYS` | API key or comma-separated keys for reader authentication |
+| `S3_ENDPOINT_URL` | Cloudflare R2 S3-compatible endpoint |
+| `S3_ACCESS_KEY_ID` | R2 access key ID |
+| `S3_SECRET_ACCESS_KEY` | R2 secret access key |
+| `S3_BUCKET` | R2 bucket name |
+| `S3_REGION` | R2 region; defaults to `auto` if omitted |
 
-Use strong, unique secrets in your local environment. Never commit `.env` or expose credentials in screenshots, logs, or public documentation.
+All listed variables except `S3_REGION` must be present because the backend loads them during application initialization. `S3_REGION` defaults to `auto` if omitted. Replace the example credentials and secrets with your own values. Use a strong, unique `JWT_SECRET` and secure passwords.
+
+**MongoDB:** Ensure that the MongoDB server or Atlas cluster is running and accessible through `MONGO_URL`. The backend initializes database indexes and seeds demo records during startup.
+
+**Cloudflare R2:** Create an R2 bucket and configure its endpoint, access key, secret key, and bucket name. The backend checks bucket accessibility during startup. If this check fails, it logs an error and continues starting the API; photo uploads and retrieval will not work until storage is configured correctly.
+
+Never commit `.env` files or expose credentials in screenshots, logs, or public documentation.
 
 ### 3. Start the backend
 
-From the `backend` directory:
+From the `backend` directory, with the virtual environment activated:
 
 ```bash
 uvicorn server:app --reload --host 0.0.0.0 --port 8001
@@ -184,17 +199,29 @@ The API will be available at:
 http://localhost:8001
 ```
 
-Interactive API documentation is available at:
+Interactive API documentation:
 
 ```text
 http://localhost:8001/docs
 ```
 
-The backend connects to MongoDB and initializes the application database and required indexes. Demo records are seeded according to the backend seed configuration.
+You can check whether the API is responding by opening:
+
+```text
+http://localhost:8001/health
+```
+
+A successful health check returns:
+
+```json
+{"status": "ok"}
+```
+
+Keep the backend terminal running while using the frontend.
 
 ### 4. Configure the frontend
 
-Open a second terminal:
+Open a second terminal from the repository root:
 
 ```bash
 cd frontend
@@ -207,23 +234,51 @@ Create the frontend environment file:
 cp .env.example .env
 ```
 
-Configure the backend URL:
+Configure the backend URL in `frontend/.env`:
 
 ```env
 EXPO_PUBLIC_BACKEND_URL=http://localhost:8001
 ```
 
-For a physical mobile device, replace `localhost` with your computer's local network IP address so the phone can reach the backend.
+**Important:** `localhost` works when the frontend runs in a browser on the same computer as the backend. For a physical mobile device, replace it with your computer's local network IP address, for example:
 
-The frontend environment variable is public application configuration. Never place database passwords, JWT secrets, reader keys, or storage credentials in frontend environment variables.
+```env
+EXPO_PUBLIC_BACKEND_URL=http://192.168.1.100:8001
+```
+
+Use your computer's actual LAN IP address rather than the example above. Ensure both devices are on the same network and that your firewall permits the connection.
+
+The `EXPO_PUBLIC_` prefix means this value is exposed to the frontend application. Never put database credentials, JWT secrets, reader API keys, or R2 credentials in frontend environment variables.
 
 ### 5. Start the mobile application
+
+From the `frontend` directory:
 
 ```bash
 npx expo start
 ```
 
-Open the application using an available Expo development environment, iOS simulator, Android emulator, or compatible device.
+Use the Expo development interface to open the application in a compatible iOS simulator, Android emulator, or physical device.
+
+For browser-based testing, run:
+
+```bash
+npx expo start --web
+```
+
+If you change `EXPO_PUBLIC_BACKEND_URL`, restart the Expo development server so the updated environment configuration is loaded.
+
+### Troubleshooting
+
+| Problem | What to check |
+|---|---|
+| Backend fails during startup with a missing environment variable | Confirm that `backend/.env` exists and contains every required variable. |
+| MongoDB connection errors | Confirm that MongoDB is running and that `MONGO_URL` is correct and reachable. |
+| R2 initialization error | Verify the R2 endpoint, credentials, bucket name, and bucket permissions. The API can still start, but photo storage will be unavailable. |
+| Frontend cannot connect to the backend | Confirm that the backend is running on port `8001` and that `EXPO_PUBLIC_BACKEND_URL` points to the correct address. |
+| Browser or device cannot reach `localhost` | For physical devices, use the computer's LAN IP address instead of `localhost`. |
+| Frontend changes to environment variables do not take effect | Restart the Expo development server. |
+| Login fails | Confirm that the demo credentials match the values configured in `backend/.env` and that backend seeding completed successfully. |
 
 ## Running a Demo
 
@@ -324,8 +379,6 @@ Both demo account login flows were tested against the running FastAPI backend.
 |---|---|---|
 | Demo administrator | 200 OK | `admin` |
 | Demo student | 200 OK | `student` |
-
-The frontend demo login buttons authenticate directly and redirect users according to their assigned roles.
 
 ### Backend test suite
 
