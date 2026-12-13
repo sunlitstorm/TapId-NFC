@@ -44,6 +44,7 @@ async def login(body: LoginIn):
     if not doc:
         role, doc = "student", await db.students.find_one({"email": email})
     if not doc:
+        # Perform a password hash check even for unknown emails to reduce timing differences.
         verify_password(body.password, DUMMY_HASH)
         raise HTTPException(401, "Incorrect email or password")
     if not verify_password(body.password, doc["password_hash"]):

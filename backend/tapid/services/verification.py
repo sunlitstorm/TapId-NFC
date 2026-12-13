@@ -57,6 +57,8 @@ async def verify_tap(db, *, secret: str, token: str, building_id: str, reader_id
     sid = _oid(claims["sid"])
     student = Student.from_mongo(await db.students.find_one({"_id": sid})) if sid else None
 
+    # Consume the nonce before access checks: even a denied attempt cannot reuse its token.
+    # The unique database index makes this operation atomic across concurrent requests.
     try:
         await db.used_nonces.insert_one({
             "nonce": claims["nonce"],

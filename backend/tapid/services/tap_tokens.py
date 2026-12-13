@@ -23,6 +23,7 @@ class TapTokenError(Exception):
 
 
 def _derive_key(secret: str) -> str:
+    # Domain separation prevents session JWTs from being accepted as tap tokens.
     return hashlib.sha256(f"tapid-tap-token::{secret}".encode()).hexdigest()
 
 
@@ -54,6 +55,7 @@ def decode_tap_token(secret: str, token: str, now: float | None = None) -> dict:
         raise TapTokenError("invalid_token")
     if claims.get("typ") != TAP_TYP or any(k not in claims for k in REQUIRED):
         raise TapTokenError("invalid_token")
+    # Check expiry manually so callers can distinguish expired tokens from invalid ones.
     current = now if now is not None else time.time()
     if current >= claims["exp"]:
         raise TapTokenError("token_expired")
