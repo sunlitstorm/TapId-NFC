@@ -54,8 +54,8 @@ frontend/
 
 ## Security Model
 
-- **Authentication:** Email and password authentication using bcrypt. HS256 access JWTs (`typ=access`, 12-hour lifetime). User roles are re-checked against the database on every request.
-- **Tap tokens:** HS256 JWTs signed with a key derived from `JWT_SECRET`, keeping session tokens separate from tap tokens. Claims include `cid`, `uid`, `sid`, `nonce`, `iat`, and `exp`. The token lifetime is configured through `NFC_TOKEN_TTL_SECONDS` (30 seconds by default).
+- **Authentication:** Email and password authentication using bcrypt. HS256 access JWTs (`typ=access`, configurable lifetime set by `ACCESS_TOKEN_MINUTES` (30 minutes in the example configuration)). User roles are re-checked against the database on every request.
+- **Tap tokens:** HS256 JWTs signed with a key derived from `JWT_SECRET`, keeping session tokens separate from tap tokens. Claims include `cid`, `uid`, `sid`, `nonce`, `iat`, and `exp`. The token lifetime is configured through `NFC_TOKEN_TTL_SECONDS` (300 seconds in the example configuration).
 - **Replay prevention:** Each nonce is consumed through an atomic insert into `used_nonces`, which has a unique index and TTL index. A repeated presentation returns `replay_detected`.
 - **Verification order:** Signature and expiry → nonce → building → credential existence and status → student enrollment → building permission. Every attempt is logged in `verification_logs`, whether granted or denied.
 - **Reader endpoint:** `POST /api/verify` requires an `X-Reader-Key` header configured through `READER_API_KEYS`. Keys are compared in constant time.
@@ -94,7 +94,3 @@ cd backend && python -m pytest tests -q
 ```
 
 Unit tests cover token round-tripping, expiry, tampering, domain separation, and future-issued tokens. Integration tests cover RBAC, validation, issuance rules, granted and denied access, replay prevention, suspension, revocation, and logging.
-
-## Demo Accounts
-
-See `memory/test_credentials.md`.
