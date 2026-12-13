@@ -433,6 +433,26 @@ npm run lint
 npx expo export --platform all
 ```
 
+## Application Screenshots
+
+The following screenshots show the current TapID application interface, including student identification, credential presentation, and administrator access management.
+
+### Student Dashboard
+![Student Dashboard](docs/evidence/01-student-dashboard.png)
+
+### Digital Student ID
+![Digital Student ID](docs/evidence/02-digital-student-id.png)
+
+### Credential Presentation
+![Credential Presentation](docs/evidence/03-credential-presentation.png)
+
+### Administrator Dashboard
+![Administrator Dashboard](docs/evidence/04-admin-dashboard.png)
+
+### Access Logs
+![Access Logs](docs/evidence/05-access-logs.png)
+
+
 ## Extending to Real NFC
 
 The current implementation deliberately separates credential creation, transport, and verification.
